@@ -1,0 +1,64 @@
+# Usage 1: Local model (RHAIIS style, recommended)
+#   Mount model directory directly to /mnt/models
+podman run --rm -p 8000:8000 \
+    --init \
+    --ipc=host \
+    --device /dev/davinci0 \
+    --device /dev/davinci7 \
+    --device /dev/davinci_manager \
+    --device /dev/devmm_svm \
+    --device /dev/hisi_hdc \
+    -v /usr/local/dcmi:/usr/local/dcmi \
+    -v /usr/local/Ascend/driver/lib64/:/usr/local/Ascend/driver/lib64/ \
+    -v /usr/local/Ascend/driver/version.info:/usr/local/Ascend/driver/version.info \
+    -v /usr/local/Ascend/driver/tools/hccn_tool:/usr/local/Ascend/driver/tools/hccn_tool \
+    -v /usr/local/bin/npu-smi:/usr/local/bin/npu-smi \
+    -v /etc/ascend_install.info:/etc/ascend_install.info \
+    -v /root/.cache/modelscope/hub/models/Qwen/Qwen2___5-7B-Instruct:/mnt/models \
+    --env "ASCEND_RT_VISIBLE_DEVICES=0,1" \
+    --name vllm-ascend \
+    quay.io/aiis/vllm-ascend-rhel9:1.0 \
+    --model /mnt/models \
+    --served-model-name qwen \
+    --trust-remote-code \
+    --max-model-len 32768 \
+    --tensor-parallel-size 2
+
+# Usage 2: Online download via ModelScope
+#   Override HF_HUB_OFFLINE to allow downloading
+podman run --rm -p 8000:8000 \
+    --init \
+    --ipc=host \
+    --device /dev/davinci0 \
+    --device /dev/davinci7 \
+    --device /dev/davinci_manager \
+    --device /dev/devmm_svm \
+    --device /dev/hisi_hdc \
+    -v /usr/local/dcmi:/usr/local/dcmi \
+    -v /usr/local/Ascend/driver/lib64/:/usr/local/Ascend/driver/lib64/ \
+    -v /usr/local/Ascend/driver/version.info:/usr/local/Ascend/driver/version.info \
+    -v /usr/local/Ascend/driver/tools/hccn_tool:/usr/local/Ascend/driver/tools/hccn_tool \
+    -v /usr/local/bin/npu-smi:/usr/local/bin/npu-smi \
+    -v /etc/ascend_install.info:/etc/ascend_install.info \
+    -v /root/.cache:/opt/app-root/src/.cache\
+    --user 0 \
+    --env "HF_HUB_OFFLINE=0" \
+    --env "VLLM_USE_MODELSCOPE=true" \
+    --env "ASCEND_RT_VISIBLE_DEVICES=0,1" \
+    --name vllm-ascend \
+    quay.io/aiis/vllm-ascend-rhel9:1.0 \
+    --model Qwen/Qwen3-4B-Instruct-2507 \
+    --served-model-name qwen \
+    --trust-remote-code \
+    --max-model-len 32768 \
+    --tensor-parallel-size 2
+
+
+curl http://localhost:8000/v1/chat/completions     -H "Content-Type: application/json"     -d '{
+        "model": "qwen",
+        "messages": [
+            {"role": "user", "content": "Hello, 你好"}
+        ],
+        "temperature": 0.7
+    }'
+

@@ -1,0 +1,6 @@
+podman build --format docker -t quay.io/aiis/cann-rhel9:1.0 .
+
+podman build --format docker -t quay.io/aiis/vllm-ascend:1.0 .
+
+podman build --format docker -t quay.io/aiis/vllm-ascend-rhel9:1.0 .
+

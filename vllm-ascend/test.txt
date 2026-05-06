@@ -1,0 +1,41 @@
+export IMAGE=localhost/ascend-rh:latest
+podman run --rm \
+    --name vllm-ascend-env \
+    --shm-size=1g \
+    --net=host \
+    --privileged \
+    --user root \
+    --device /dev/davinci0 \
+    --device /dev/davinci3 \
+    --device /dev/davinci_manager \
+    --device /dev/devmm_svm \
+    --device /dev/hisi_hdc \
+    -v /usr/local/dcmi:/usr/local/dcmi \
+    -v /usr/local/Ascend/driver/tools/hccn_tool:/usr/local/Ascend/driver/tools/hccn_tool \
+    -v /usr/local/bin/npu-smi:/usr/local/bin/npu-smi \
+    -v /usr/local/Ascend/driver/lib64/:/usr/local/Ascend/driver/lib64/ \
+    -v /usr/local/Ascend/driver/version.info:/usr/local/Ascend/driver/version.info \
+    -v /etc/ascend_install.info:/etc/ascend_install.info \
+    -v /root/.cache:/root/.cache \
+    -it $IMAGE bash
+
+export VLLM_USE_MODELSCOPE=true
+export ASCEND_RT_VISIBLE_DEVICES=0,1
+export MODEL_PATH="Qwen/Qwen2.5-7B-Instruct"
+
+vllm serve ${MODEL_PATH} \
+          --host 0.0.0.0 \
+          --port 8000 \
+          --served-model-name qwen-2.5-7b-instruct \
+          --trust-remote-code \
+          --max-model-len 32768 \
+          --tensor-parallel-size 2 
+
+curl http://localhost:8000/v1/chat/completions     -H "Content-Type: application/json"     -d '{
+        "model": "qwen-2.5-7b-instruct",
+        "messages": [
+            {"role": "user", "content": "Hello, 你好"}
+        ],
+        "temperature": 0.7
+    }'
+
