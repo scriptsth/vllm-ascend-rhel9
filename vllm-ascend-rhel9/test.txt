@@ -3,8 +3,8 @@
 podman run --rm -p 8000:8000 \
     --init \
     --ipc=host \
-    --device /dev/davinci0 \
-    --device /dev/davinci7 \
+    --device /dev/davinci1 \
+    --device /dev/davinci3 \
     --device /dev/davinci_manager \
     --device /dev/devmm_svm \
     --device /dev/hisi_hdc \
@@ -29,8 +29,8 @@ podman run --rm -p 8000:8000 \
 podman run --rm -p 8000:8000 \
     --init \
     --ipc=host \
-    --device /dev/davinci0 \
-    --device /dev/davinci7 \
+    --device /dev/davinci1 \
+    --device /dev/davinci3 \
     --device /dev/davinci_manager \
     --device /dev/devmm_svm \
     --device /dev/hisi_hdc \
